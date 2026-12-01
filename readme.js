@@ -7,6 +7,7 @@
     'use strict';
 
     var FILES = { zh: 'README.md', en: 'README_en.md' };
+    var REMOTE_BASE = 'https://raw.githubusercontent.com/a39yile/PJSK_LH/main/';
     var STORAGE_KEY = 'pjsk-readme-lang';
     var GITHUB_FALLBACK = 'https://github.com/a39yile/PJSK_LH/blob/main/';
 
@@ -275,11 +276,38 @@
 
     function showError(lang) {
         var file = FILES[lang];
-        showTip('README 加载失败，可能是以本地文件方式打开（file://）或网络异常。' +
+        showTip('README 加载失败：既连不上 GitHub，也没能读取本地副本。' +
+            '<br>可能是网络异常，或以本地文件方式打开（file://）。' +
             '<br>可<a href="' + GITHUB_FALLBACK + file + '" target="_blank" rel="noopener">在 GitHub 上查看原文</a>，' +
             '或用本地静态服务器（python3 -m http.server）访问。');
     }
 
+    /* 带超时的文本请求，避免网络不通时一直卡在「加载中」 */
+    function fetchText(url, timeoutMs) {
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs) : null;
+
+        return fetch(url, ctrl ? { cache: 'no-store', signal: ctrl.signal } : { cache: 'no-store' })
+            .then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.text();
+            })
+            .then(function (text) {
+                if (timer) clearTimeout(timer);
+                return text;
+            })
+            .catch(function (err) {
+                if (timer) clearTimeout(timer);
+                throw err;
+            });
+    }
+
+    /*
+     * 内容来源：
+     * 1) GitHub 仓库 main 分支的 README（优先，改完仓库无需等 Pages 重新部署）
+     * 2) 本地 README 副本（兜底，离线 / GitHub 不可达时也能阅读）
+     * 两者并行请求，先到的先渲染；GitHub 版本成功返回后会覆盖本地内容。
+     */
     function load(lang) {
         if (state.cache[lang]) {
             render(state.cache[lang]);
@@ -288,18 +316,29 @@
 
         showTip('加载中…');
 
-        fetch(FILES[lang] + versionQuery(), { cache: 'no-store' })
-            .then(function (res) {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                return res.text();
+        var q = versionQuery();
+        var failed = 0;
+
+        function fail() {
+            failed++;
+            if (failed === 2 && !state.cache[lang] && state.lang === lang) showError(lang);
+        }
+
+        // 本地副本：保证离线时也能立刻看到内容
+        fetchText(FILES[lang] + q, 6000)
+            .then(function (text) {
+                if (!state.cache[lang]) state.cache[lang] = text;
+                if (state.lang === lang) render(text);
             })
+            .catch(fail);
+
+        // GitHub 最新版：成功则以它为准
+        fetchText(REMOTE_BASE + FILES[lang], 8000)
             .then(function (text) {
                 state.cache[lang] = text;
                 if (state.lang === lang) render(text);
             })
-            .catch(function () {
-                if (state.lang === lang) showError(lang);
-            });
+            .catch(fail);
     }
 
     // ---------- 交互 ---------- //
@@ -380,7 +419,13 @@
     }
 
     function maybeInit() {
-        if (state.started || currentView() !== 'qita') return;
+        if (state.started) return;
+
+        // 独立页（qita.html）没有 SPA 的视图容器，直接初始化；
+        // 主站里则等切到 #qita 再加载。
+        var standalone = !document.getElementById('view-qita');
+        if (!standalone && currentView() !== 'qita') return;
+
         state.started = true;
         setLang(savedLang());
     }

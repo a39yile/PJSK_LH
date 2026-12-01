@@ -1,20 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<link rel="icon" href="icon/icon.png" type="image/png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>其他 - Project SEKAI</title>
-
-    <style>
-        /* 兜底底色：跳转途中即使被渲染一帧，也不会是一块刺眼的白 */
-        html { background: #ffffff; color-scheme: light; }
-        html[data-theme="dark"] { background: #121212; color-scheme: dark; }
-        body { margin: 0; background: transparent; }
-    </style>
+    <link rel="preload" href="font/OPPO_font.ttf?v=1" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="style.css">
 
     <script>
-    /* 「其他」页已并入单页（index.html#qita），这里只负责把旧链接接过去。
-       在 head 里同步跳转，body 根本不会被绘制，跨页跳转的白屏也就消失了。 */
+    /* 主题预设：首帧绘制前同步执行，避免暗色模式闪白 */
     (function () {
       try {
         var keys = ['theme', 'data-theme', 'pjsk-theme', 'pjsk_theme', 'color-theme', 'colorScheme'];
@@ -26,16 +21,65 @@
           if (v.indexOf('light') !== -1 || v.indexOf('white') !== -1) { document.documentElement.setAttribute('data-theme', 'light'); break; }
         }
       } catch (e) {}
-      window.location.replace('index.html#qita');
     })();
     </script>
+
+    <style>
+        /* 独立页：内容底部留白，避免贴边 */
+        .container { padding-bottom: 40px; }
+
+        .back-home {
+            max-width: 920px;
+            margin: 18px auto 0;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .back-home a {
+            display: inline-block;
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            color: var(--text-color);
+            background: var(--card-bg);
+            transition: opacity 0.2s ease;
+        }
+
+        .back-home a:hover { opacity: 0.7; }
+    </style>
 </head>
 <body>
-    <script>window.location.replace('index.html#qita');</script>
-    <noscript>
-        <p style="text-align:center;font-family:sans-serif;padding:40px;color:#888;">
-            请开启 JavaScript，或<a href="index.html#qita">点击进入「其他」页</a>。
-        </p>
-    </noscript>
+    <div class="container">
+
+        <!-- 「其他」页：直接打开 qita.html 也能阅读 README -->
+        <main class="page-view active">
+            <header>
+                <h1>其他</h1>
+                <p class="subtitle">项目说明 · README</p>
+            </header>
+
+            <section class="readme-panel">
+                <div class="readme-toolbar">
+                    <span class="readme-label">语言 / Language</span>
+                    <div class="lang-switch" id="langSwitch" role="group" aria-label="语言切换">
+                        <button type="button" class="lang-btn" data-lang="zh">zh</button>
+                        <button type="button" class="lang-btn" data-lang="en">en</button>
+                    </div>
+                </div>
+                <article id="readmeContent" class="readme-content">
+                    <p class="md-tip">正在准备内容…</p>
+                </article>
+            </section>
+
+            <p class="back-home"><a href="index.html">← 返回图鉴</a></p>
+        </main>
+
+    </div>
+
+    <!-- 主题切换按钮（script.js 依赖该元素） -->
+    <button id="theme-toggle">切换主题</button>
+
+    <script src="readme.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
