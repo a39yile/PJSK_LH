@@ -298,6 +298,10 @@
       if (char !== 'all') params.set('char', char);
       if (attr !== 'all') params.set('attr', attr);
 
+      // 保留「刷新数据」产生的 t 时间戳，避免切筛选时把它抹掉
+      const t = new URLSearchParams(window.location.search).get('t');
+      if (t) params.set('t', t);
+
       // 使用 pushState 避免页面刷新，同时记录历史
       const newURL = (params.toString() ? `?${params.toString()}` : window.location.pathname) + window.location.hash;
       window.history.pushState({}, '', newURL);

@@ -10,7 +10,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>世界计划卡片个人收集图鉴 | Project SEKAI Cards</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="preload" href="font/OPPO_font.ttf?v=1" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="style.css" id="main-style">
+    <script>
+    /* 强制刷新：地址带 ?t= 时间戳时，样式表也追加同一时间戳，绕过缓存 */
+    (function () {
+      var t = new URLSearchParams(location.search).get('t');
+      if (t) document.getElementById('main-style').href = 'style.css?t=' + encodeURIComponent(t);
+    })();
+    </script>
 
     <script>
     /* 主题预设：必须在首帧绘制「之前」同步执行。
@@ -119,20 +127,45 @@
         <div id="view-qita" class="page-view">
             <header>
                 <h1>其他</h1>
-                <p class="subtitle">还没有想好写什么</p>
+                <p class="subtitle">项目说明 · README</p>
             </header>
+
+            <section class="readme-panel">
+                <div class="readme-toolbar">
+                    <span class="readme-label">语言 / Language</span>
+                    <div class="lang-switch" id="langSwitch" role="group" aria-label="语言切换">
+                        <button type="button" class="lang-btn" data-lang="zh">zh</button>
+                        <button type="button" class="lang-btn" data-lang="en">en</button>
+                    </div>
+                </div>
+                <article id="readmeContent" class="readme-content">
+                    <p class="md-tip">正在准备内容…</p>
+                </article>
+            </section>
         </div>
 
     </div>
 
     <!-- 主题切换按钮 -->
 <button id="theme-toggle">切换主题</button>
+<!-- 强制刷新按钮：绕过浏览器 / CDN 缓存，拉取最新数据 -->
+<button id="refresh-data" type="button">刷新数据</button>
 
 <!-- 数据文件（主页 zy_data / 关于 gy_data）与应用逻辑 -->
-<script src="data/zy_data.js"></script>
-<script src="data/gy_data.js"></script>
-<script src="app.js"></script>
-<script src="script.js"></script>
+<script>
+/* 加载数据与脚本：若地址带 ?t= 时间戳（点「刷新数据」产生），
+   给每个本地文件追加同一时间戳，强制拿到服务器最新版本；
+   正常访问不带 t，URL 不变，缓存照常生效。 */
+(function () {
+    var t = new URLSearchParams(location.search).get('t');
+    var q = t ? '?t=' + encodeURIComponent(t) : '';
+    document.write('<script src="data/zy_data.js' + q + '"><\/script>');
+    document.write('<script src="data/gy_data.js' + q + '"><\/script>');
+    document.write('<script src="app.js' + q + '"><\/script>');
+    document.write('<script src="readme.js' + q + '"><\/script>');
+    document.write('<script src="script.js' + q + '"><\/script>');
+})();
+</script>
 
 <!-- 底部透明导航栏（SPA 视图切换，无刷新） -->
 <nav class="bottom-nav">

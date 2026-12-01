@@ -9,7 +9,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>卡片详情 - Project SEKAI</title>
     <style>
+        /* 自定义字体 */
+        @font-face {
+            font-family: 'OPPO Sans';
+            src: url('font/OPPO_font.ttf?v=1') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
         /* 基础样式重置 */
+        html { font-family: 'OPPO Sans', 'Segoe UI', 'Microsoft YaHei', 'Hiragino Sans', sans-serif; }
         body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #1a1a1a; overflow: hidden; display: flex; justify-content: center; align-items: center; }
         
         /* 返回按钮样式 */
@@ -22,7 +32,7 @@
             color: white;
             text-decoration: none;
             border-radius: 8px;
-            font-family: sans-serif;
+            font-family: inherit;
             backdrop-filter: blur(5px);
             transition: background 0.3s;
             z-index: 10;

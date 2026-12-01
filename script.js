@@ -90,3 +90,25 @@ function updateButtonText(theme) {
         }
     }, true);
 })();
+
+
+// ============================================ //
+// 「刷新数据」：给地址加时间戳后重载
+// 时间戳会让 index.html 及所有本地 CSS/JS 的 URL 都变化，
+// 绕过浏览器缓存与 GitHub Pages CDN 缓存，拿到最新数据。
+// ============================================ //
+;(function () {
+    'use strict';
+
+    var btn = document.getElementById('refresh-data');
+    if (!btn) return;
+
+    btn.addEventListener('click', function () {
+        var u = new URL(location.href);
+        u.searchParams.set('t', Date.now());
+        btn.textContent = '刷新中…';
+        btn.style.opacity = '0.6';
+        btn.style.pointerEvents = 'none';
+        location.replace(u.toString());
+    });
+})();

@@ -1,4 +1,16 @@
 /* ============================================
+ 自定义字体
+ ============================================ */
+
+@font-face {
+ font-family: 'OPPO Sans';
+ src: url('font/OPPO_font.ttf?v=1') format('truetype');
+ font-weight: normal;
+ font-style: normal;
+ font-display: swap;
+}
+
+/* ============================================
  基础重置与全局样式
  ============================================ */
 
@@ -6,7 +18,7 @@
  margin: 0;
  padding: 0;
  box-sizing: border-box;
- font-family: 'Segoe UI', 'Microsoft YaHei', 'Hiragino Sans', sans-serif;
+ font-family: 'OPPO Sans', 'Segoe UI', 'Microsoft YaHei', 'Hiragino Sans', sans-serif;
 }
 
 /* 【新增】全局强制去除所有链接的下划线 */
@@ -1601,4 +1613,328 @@ a,
  #attrFilter { margin-left: 10px; }
  .card-tags { gap: 4px; }
  .attr-badge { font-size: 0.68rem; padding: 0 6px; }
+}
+
+
+/* ============================================
+ 「刷新数据」按钮（液态玻璃，主题切换下方）
+ ============================================ */
+
+#refresh-data {
+ position: fixed;
+ top: 70px;
+ right: 20px;
+ padding: 10px 20px;
+ border-radius: 24px;
+ background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25));
+ backdrop-filter: blur(23.25px) saturate(180%);
+ -webkit-backdrop-filter: blur(23.25px) saturate(180%);
+ border: 1px solid rgba(255, 255, 255, 0.6);
+ color: var(--text-color);
+ box-shadow:
+  0 8px 24px rgba(0, 0, 0, 0.12),
+  inset 0 1px 0 rgba(255, 255, 255, 0.85),
+  inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+ cursor: pointer;
+ font-size: 14px;
+ z-index: 1000;
+ transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+#refresh-data:hover {
+ transform: scale(1.05);
+}
+
+#refresh-data:active {
+ transform: scale(0.95);
+}
+
+:root[data-theme="dark"] #refresh-data {
+ background: linear-gradient(135deg, rgba(46, 46, 54, 0.62), rgba(18, 18, 22, 0.5));
+ border-color: rgba(255, 255, 255, 0.12);
+ box-shadow:
+  0 8px 24px rgba(0, 0, 0, 0.45),
+  inset 0 1px 0 rgba(255, 255, 255, 0.14),
+  inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+
+/* ============================================
+ 「其他」页：README 阅读面板
+ ============================================ */
+
+.readme-panel {
+ max-width: 920px;
+ margin: 0 auto;
+ background: var(--card-bg);
+ border: 1px solid var(--border-color);
+ border-radius: 18px;
+ padding: 18px 26px 36px;
+ text-align: left;
+ box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+}
+
+.readme-toolbar {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 10px;
+ padding-bottom: 14px;
+ margin-bottom: 20px;
+ border-bottom: 1px dashed var(--border-color);
+}
+
+.readme-label {
+ font-size: 13px;
+ letter-spacing: 0.5px;
+ color: #8a8a96;
+}
+
+.lang-switch {
+ display: inline-flex;
+ padding: 3px;
+ border: 1px solid var(--border-color);
+ border-radius: 999px;
+ background: rgba(106, 90, 249, 0.07);
+}
+
+.lang-btn {
+ border: none;
+ background: transparent;
+ color: var(--text-color);
+ padding: 5px 16px;
+ border-radius: 999px;
+ font-size: 13px;
+ letter-spacing: 0.5px;
+ cursor: pointer;
+ transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lang-btn:hover {
+ background: rgba(106, 90, 249, 0.12);
+}
+
+.lang-btn.active {
+ background: linear-gradient(135deg, #6a5af9, #9d50bb);
+ color: #ffffff;
+ box-shadow: 0 2px 8px rgba(106, 90, 249, 0.35);
+}
+
+/* —— Markdown 正文 —— */
+
+.readme-content {
+ font-size: 15px;
+ line-height: 1.85;
+ color: var(--text-color);
+ word-wrap: break-word;
+ overflow-wrap: break-word;
+}
+
+.readme-content > *:first-child {
+ margin-top: 0;
+}
+
+.readme-content h1,
+.readme-content h2,
+.readme-content h3,
+.readme-content h4,
+.readme-content h5,
+.readme-content h6 {
+ line-height: 1.4;
+ scroll-margin-top: 24px;
+}
+
+.readme-content h1 {
+ font-size: 1.6rem;
+ margin: 8px 0 16px;
+ padding-bottom: 10px;
+ border-bottom: 1px solid var(--border-color);
+}
+
+.readme-content h2 {
+ font-size: 1.28rem;
+ margin: 30px 0 12px;
+ padding-bottom: 8px;
+ border-bottom: 1px solid var(--border-color);
+}
+
+.readme-content h3 {
+ font-size: 1.08rem;
+ margin: 22px 0 10px;
+}
+
+.readme-content h4,
+.readme-content h5,
+.readme-content h6 {
+ font-size: 1rem;
+ margin: 18px 0 8px;
+}
+
+.readme-content p {
+ margin: 10px 0;
+}
+
+.readme-content ul,
+.readme-content ol {
+ margin: 10px 0 12px 1.5em;
+}
+
+.readme-content li {
+ margin: 5px 0;
+}
+
+.readme-content li > ul,
+.readme-content li > ol {
+ margin-top: 5px;
+ margin-bottom: 5px;
+}
+
+.readme-content blockquote {
+ margin: 14px 0;
+ padding: 10px 16px;
+ border-left: 3px solid #6a5af9;
+ border-radius: 0 8px 8px 0;
+ background: rgba(106, 90, 249, 0.06);
+ color: var(--text-color);
+}
+
+.readme-content blockquote p {
+ margin: 0;
+}
+
+.readme-content code {
+ padding: 2px 6px;
+ border-radius: 5px;
+ background: rgba(106, 90, 249, 0.1);
+ color: #d6428e;
+ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+ font-size: 0.88em;
+}
+
+.readme-content .md-pre {
+ margin: 14px 0;
+ padding: 14px 16px;
+ border: 1px solid var(--border-color);
+ border-radius: 10px;
+ background: #f6f7fb;
+ overflow-x: auto;
+ line-height: 1.7;
+}
+
+.readme-content .md-pre code {
+ padding: 0;
+ background: none;
+ color: #3b3b46;
+ font-size: 0.86rem;
+ white-space: pre;
+}
+
+.readme-content .md-table-wrap {
+ margin: 14px 0;
+ overflow-x: auto;
+ border: 1px solid var(--border-color);
+ border-radius: 10px;
+}
+
+.readme-content table {
+ width: 100%;
+ border-collapse: collapse;
+ font-size: 0.92rem;
+}
+
+.readme-content th,
+.readme-content td {
+ padding: 8px 14px;
+ border-bottom: 1px solid var(--border-color);
+ text-align: left;
+}
+
+.readme-content th {
+ background: rgba(106, 90, 249, 0.08);
+ font-weight: 600;
+ white-space: nowrap;
+}
+
+.readme-content tbody tr:last-child td {
+ border-bottom: none;
+}
+
+.readme-content hr {
+ margin: 22px 0;
+ border: none;
+ border-top: 1px dashed var(--border-color);
+}
+
+.readme-content a {
+ color: #6a5af9;
+ transition: opacity 0.2s ease;
+}
+
+.readme-content a:hover {
+ opacity: 0.75;
+ text-decoration: underline !important;
+}
+
+.readme-content img {
+ max-width: 100%;
+ height: auto;
+ border-radius: 8px;
+}
+
+.readme-content .md-tip {
+ padding: 34px 10px;
+ text-align: center;
+ color: #8a8a96;
+ font-size: 14px;
+}
+
+/* —— 暗色适配 —— */
+
+:root[data-theme="dark"] .readme-panel {
+ box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme="dark"] .readme-content code {
+ background: rgba(157, 80, 187, 0.18);
+ color: #ff9ecf;
+}
+
+:root[data-theme="dark"] .readme-content .md-pre {
+ background: #15151b;
+}
+
+:root[data-theme="dark"] .readme-content .md-pre code {
+ color: #cfcfe0;
+}
+
+:root[data-theme="dark"] .readme-content th {
+ background: rgba(157, 80, 187, 0.12);
+}
+
+/* —— 移动端 —— */
+
+@media (max-width: 640px) {
+ .readme-panel {
+  padding: 14px 16px 28px;
+  border-radius: 14px;
+ }
+
+ .readme-content {
+  font-size: 14px;
+  line-height: 1.8;
+ }
+
+ .readme-content h1 {
+  font-size: 1.35rem;
+ }
+
+ .readme-content h2 {
+  font-size: 1.16rem;
+ }
+
+ .readme-content th,
+ .readme-content td {
+  padding: 7px 10px;
+ }
 }
