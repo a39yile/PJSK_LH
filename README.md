@@ -10,7 +10,7 @@
 
 ## ✨ 功能特性
 
-- **卡片图鉴**：收录 **81 张**卡片，按六大团体分组展示
+- **卡片图鉴**：收录 **82 张**卡片，按六大团体分组展示
   - Leo/need · MORE MORE JUMP! · Vivid BAD SQUAD · Wonderlands×Showtime · 25时，在Nightcord见 · Virtual Singers
 - **多维筛选**：支持按「搜索关键词 / 卡牌类型 / 团队 / 角色 / 属性」组合筛选
   - 卡牌类型：常驻、期间限定、WL限定、BFES、CFES、联动限定、生日
