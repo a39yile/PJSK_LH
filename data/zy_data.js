@@ -107,6 +107,13 @@ const cardsData = [
     "group": "Leo/need",
     "character": "望月穗波",
     "type": "常驻",
+    "attr": "pure",
+    "card_name": "克服这份想法",
+    "image": "icon/Leoneed/625.webp"
+  },{
+    "group": "Leo/need",
+    "character": "望月穗波",
+    "type": "常驻",
     "attr": "cute",
     "card_name": "迷惘沉入静寂之中",
     "image": "icon/Leoneed/1201.webp"
