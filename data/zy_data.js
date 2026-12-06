@@ -152,6 +152,14 @@ const cardsData = [
   },
   {
     "group": "MORE MORE JUMP!",
+    "character": "日野森雫",
+    "type": "生日",
+    "attr": "pure",
+    "card_name": "Happy Birthday！！2026",
+    "image": "icon/MMJ/1294.webp"
+  },
+  {
+    "group": "MORE MORE JUMP!",
     "character": "桃井爱莉",
     "type": "常驻",
     "attr": "happy",
@@ -421,6 +429,13 @@ const cardsData = [
     "attr": "cool",
     "card_name": "创造星光璀璨的舞台",
     "image": "icon/WS/1117.webp"
+  },{
+    "group": "Wonderlands×Showtime",
+    "character": "凤笑梦",
+    "type": "常驻",
+    "attr": "cool",
+    "card_name": "合而为一的心愿",
+    "image": "icon/WS/233.webp"
   },
   {
     "group": "Wonderlands×Showtime",
