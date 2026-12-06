@@ -10,7 +10,7 @@ A **purely static, offline-capable** card collection gallery for *Project SEKAI:
 
 ## ✨ Features
 
-- **Card gallery**: **82 cards** organized into the six main units
+- **Card gallery**: **83 cards** organized into the six main units
   - Leo/need · MORE MORE JUMP! · Vivid BAD SQUAD · Wonderlands×Showtime · 25时，在Nightcord见 (25-ji, Nightcord de.) · Virtual Singers
 - **Multi-dimensional filtering**: combine filters by *keyword / card type / unit / character / attribute*
   - Card types: Permanent (常驻), Limited (期间限定), WL Limited (WL限定), BFES, CFES, Collaboration Limited (联动限定), Birthday (生日)
