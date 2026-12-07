@@ -11,12 +11,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>世界计划卡片个人收集图鉴 | Project SEKAI Cards</title>
     <link rel="preload" href="font/OPPO_font.ttf?v=1" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="style.css" id="main-style">
+    <link rel="stylesheet" href="css/style.css" id="main-style">
+    <link rel="stylesheet" href="css/coui.css" id="coui-skin">
     <script>
     /* 强制刷新：地址带 ?t= 时间戳时，样式表也追加同一时间戳，绕过缓存 */
     (function () {
       var t = new URLSearchParams(location.search).get('t');
-      if (t) document.getElementById('main-style').href = 'style.css?t=' + encodeURIComponent(t);
+      if (t) document.getElementById('main-style').href = 'css/style.css?t=' + encodeURIComponent(t);
+      var sk = document.getElementById('coui-skin');
+      if (t && sk) sk.href = 'css/coui.css?t=' + encodeURIComponent(t);
     })();
     </script>
 
@@ -48,48 +51,17 @@
             <header>
                 <h1>世界计划 彩色舞台<br>feat. 初音未来<br>个人收集图鉴</h1>
                 <p class="subtitle">Project SEKAI Card Collection</p>
-                <p class="stats" id="stats">共 加载失败 张卡片 | 加载失败 个团体</p>
+                <p class="stats" id="stats">正在读取数据…</p>
             </header>
 
+            <!-- 搜索 + 筛选入口（筛选器本体在底部弹层里，见下方 #filterSheet） -->
             <div class="search-bar">
-                <input type="text" id="searchInput" placeholder="搜索角色名或卡名...">
-                <div class="filter-row">
-                    <select id="groupFilter">
-                        <option value="all">团队</option>
-                        <option value="Virtual Singers">VOCALOID</option>
-                        <option value="Leo/need">Leo/need</option>
-                        <option value="MORE MORE JUMP!">MORE MORE JUMP!</option>
-                        <option value="Vivid BAD SQUAD">Vivid BAD SQUAD</option>
-                        <option value="Wonderlands×Showtime">Wonderlands×Showtime</option>
-                        <option value="25时，在Nightcord见">25点，Nightcord见。</option>
-                    </select>
-                    <select id="characterFilter">
-                        <option value="all">角色</option>
-                    </select>
+                <div class="search-field">
+                    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="搜索角色名或卡名" autocomplete="off" spellcheck="false">
                 </div>
-                <!-- 卡片类型 + 属性 同属一个 .filter-row，确保两者并排 -->
-                <div class="filter-row">
-                    <select id="typeFilter">
-                        <option value="all">卡片类型</option>
-                        <option value="常驻">常驻</option>
-                        <option value="期间限定">期间限定</option>
-                        <option value="WL限定">WL限定</option>
-                        <option value="BFES">BFES</option>
-                        <option value="CFES">CFES</option>
-                        <option value="联动限定">联动限定</option>
-                        <option value="生日">生日</option>
-                    </select>
-                    <!-- 属性筛选：选项由 app.js 的 CONFIG.attributes 动态生成，此处仅作无 JS 时的降级 -->
-                    <select id="attrFilter">
-                        <option value="all">属性</option>
-                        <option value="cool">Cool</option>
-                        <option value="cute">Cute</option>
-                        <option value="happy">Happy</option>
-                        <option value="mysterious">Mysterious</option>
-                        <option value="pure">Pure</option>
-                    </select>
-                </div>
-                <button id="resetFilter" type="button">重置筛选</button>
             </div>
 
             <div id="iconBar" class="icon-bar"></div>
@@ -104,6 +76,52 @@
         </div>
     </p>
             </footer>
+        </div>
+
+        <!-- ==================== 视图：统计 ==================== -->
+        <div id="view-stats" class="page-view">
+            <header>
+                <h1>统计</h1>
+                <p class="subtitle">Collection Statistics</p>
+                <!-- 卡片总数：Cytus 式大数字卡片 -->
+                <section class="stats-hero-card">
+                    <div class="stats-hero-head">
+                        <span class="stats-hero-label">共有卡片</span>
+                        <span class="stats-hero-tag" id="statsScopeTag">全部</span>
+                    </div>
+                    <div class="stats-hero-num">
+                        <b id="statsTotal">—</b>
+                        <span class="stats-hero-unit">张</span>
+                    </div>
+                    <p class="stats-hero-sub" id="statsSummary">正在读取数据…</p>
+                </section>
+                <p class="stats-scope-hint" id="statsScopeHint"></p>
+                <div class="stats-scope" id="statsScope" role="group" aria-label="统计范围">
+                    <button type="button" class="stats-scope-btn active" data-scope="all">全部</button>
+                    <button type="button" class="stats-scope-btn" data-scope="filtered">当前筛选</button>
+                </div>
+            </header>
+
+            <!-- 以下数字全部由 js/stats.js 从当前数据实时统计 -->
+            <section class="stats-card">
+                <h2 class="stats-card-title">团队分布</h2>
+                <div class="stats-bars" id="statsGroups"></div>
+            </section>
+
+            <section class="stats-card">
+                <h2 class="stats-card-title">卡牌类型</h2>
+                <div class="stats-bars" id="statsTypes"></div>
+            </section>
+
+            <section class="stats-card">
+                <h2 class="stats-card-title">属性</h2>
+                <div class="stats-bars" id="statsAttrs"></div>
+            </section>
+
+            <section class="stats-card">
+                <h2 class="stats-card-title">角色</h2>
+                <div class="stats-bars" id="statsChars"></div>
+            </section>
         </div>
 
         <!-- ==================== 视图：关于 ==================== -->
@@ -146,7 +164,28 @@
 
     </div>
 
-    <!-- 主题切换按钮 -->
+    <!-- 筛选弹层（底部抽屉）：控件由 filters.js + app.js 动态生成 -->
+    <section class="filter-sheet" id="filterSheet" role="dialog" aria-label="筛选" hidden>
+        <header class="sheet-head">
+            <h2>筛选</h2>
+            <button type="button" class="sheet-close" id="filterClose" aria-label="关闭">×</button>
+        </header>
+        <div class="sheet-body" id="filterMount"></div>
+        <footer class="sheet-actions">
+            <button type="button" class="sheet-reset" id="resetFilter">重置</button>
+            <button type="button" class="sheet-apply" id="filterApply">完成</button>
+        </footer>
+    </section>
+
+<!-- 右下角圆形筛选入口 -->
+<button id="filterToggle" type="button" class="filter-fab" aria-haspopup="dialog" aria-label="筛选">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M7 12h10M10 18h4"/>
+    </svg>
+    <span class="filter-badge" id="filterBadge" hidden>0</span>
+</button>
+
+<!-- 主题切换按钮 -->
 <button id="theme-toggle">切换主题</button>
 <!-- 强制刷新按钮：绕过浏览器 / CDN 缓存，拉取最新数据 -->
 <button id="refresh-data" type="button">刷新数据</button>
@@ -159,11 +198,23 @@
 (function () {
     var t = new URLSearchParams(location.search).get('t');
     var q = t ? '?t=' + encodeURIComponent(t) : '';
-    document.write('<script src="data/zy_data.js' + q + '"><\/script>');
+    /* 默认账号：按数字从小到大加载 data/ 里的 .tyu 存档（1.tyu 起），
+       由 js/account-boot.js 负责，第一个成功的作为默认账号 */
+    /* 1.tyu 是纯 JS，直接同步引入，保证 app.js 执行前 cardsData 就绪 */
+    document.write('<script src="data/tyu/1.tyu' + q + '"><\/script>');
+    document.write('<script src="js/account-boot.js' + q + '"><\/script>');
+    document.write('<script src="data/img_map.js' + q + '"><\/script>');
+    document.write('<script src="js/account-list.js' + q + '"><\/script>');
     document.write('<script src="data/gy_data.js' + q + '"><\/script>');
-    document.write('<script src="app.js' + q + '"><\/script>');
-    document.write('<script src="readme.js' + q + '"><\/script>');
-    document.write('<script src="script.js' + q + '"><\/script>');
+    /* 账号切换的数据源挂到 window 上，必须早于 app.js 执行 */
+    document.write('<script>if (!(window.__pjskLiveData && window.__pjskLiveData.length) && typeof cardsData !== "undefined") window.__pjskLiveData = cardsData;<\/script>');
+    document.write('<script src="js/app.js' + q + '"><\/script>');
+    document.write('<script src="js/account.js' + q + '"><\/script>');
+    document.write('<script src="js/readme.js' + q + '"><\/script>');
+    document.write('<script src="js/filters.js' + q + '"><\/script>');
+    document.write('<script src="js/stats.js' + q + '"><\/script>');
+    document.write('<script src="js/readme-size.js' + q + '"><\/script>');
+    document.write('<script src="js/script.js' + q + '"><\/script>');
 })();
 </script>
 
@@ -176,6 +227,10 @@
     <a href="#mine" class="nav-item" data-view="mine">
         <img src="icon/mine/wo.png" alt="关于" class="nav-icon-img">
         <span class="nav-text">关于</span>
+    </a>
+    <a href="#stats" class="nav-item" data-view="stats">
+        <img src="icon/mine/tongji.png" alt="统计" class="nav-icon-img">
+        <span class="nav-text">统计</span>
     </a>
     <a href="#qita" class="nav-item" data-view="qita">
         <img src="icon/mine/NoHave.png" alt="其他" class="nav-icon-img">
