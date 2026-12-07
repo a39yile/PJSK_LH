@@ -6,10 +6,37 @@
 </script>
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
     <title>卡片详情 - Project SEKAI</title>
+
+    <link rel="preload" href="font/OPPO_font.ttf?v=1" as="font" type="font/ttf" crossorigin>
+
+    <script>
+    /* 主题预设：首帧绘制前同步执行，避免暗色模式闪白（与 index.html 同一套 key） */
+    (function () {
+      try {
+        var keys = ['theme', 'data-theme', 'pjsk-theme', 'pjsk_theme', 'color-theme', 'colorScheme'];
+        for (var i = 0; i < keys.length; i++) {
+          var v = localStorage.getItem(keys[i]);
+          if (!v) continue;
+          v = String(v).toLowerCase();
+          if (v.indexOf('dark') !== -1) { document.documentElement.setAttribute('data-theme', 'dark'); break; }
+          if (v.indexOf('light') !== -1 || v.indexOf('white') !== -1) { document.documentElement.setAttribute('data-theme', 'light'); break; }
+        }
+      } catch (e) {}
+    })();
+    </script>
+
     <style>
-        /* 自定义字体 */
+        /* ============================================================
+           详情页 · COUI（ColorOS 17）风格
+           ------------------------------------------------------------
+           底色用页面灰、内容放在一张 24px 圆角的浮层卡里；
+           图片铺满卡片，信息栏做成卡片底部的浅色区块；
+           颜色仍跟随卡片所属团队（从 URL 的 g 参数取）。
+           ============================================================ */
+
         @font-face {
             font-family: 'OPPO Sans';
             src: url('font/OPPO_font.ttf?v=1') format('truetype');
@@ -18,108 +45,248 @@
             font-display: swap;
         }
 
-        /* 基础样式重置 */
-        html { font-family: 'OPPO Sans', 'Segoe UI', 'Microsoft YaHei', 'Hiragino Sans', sans-serif; }
-        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #1a1a1a; overflow: hidden; display: flex; justify-content: center; align-items: center; }
-        
-        /* 返回按钮样式 */
-        .back-btn {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            padding: 10px 20px;
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-family: inherit;
-            backdrop-filter: blur(5px);
-            transition: background 0.3s;
-            z-index: 10;
-            cursor: pointer;
+        :root {
+            --bg-color: #f1f2f5;
+            --surface: #ffffff;
+            --surface-2: #f7f8fa;
+            --surface-3: #eceef2;
+            --border-color: #e6e8ee;
+            --text-color: rgba(0, 0, 0, 0.87);
+            --text-secondary: rgba(0, 0, 0, 0.54);
+            --text-tertiary: rgba(0, 0, 0, 0.38);
+            --coui-primary: #3482ff;
+            --coui-primary-14: rgba(52, 130, 255, 0.14);
+            --r-card: 24px;
+            --r-inner: 16px;
+            --r-pill: 999px;
+            --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-float: 0 6px 24px rgba(0, 0, 0, 0.1);
+            --card-tint: #888888;
         }
-        .back-btn:hover { background: rgba(255, 255, 255, 0.4); }
 
-        /* 底部两排文字信息栏：小字号、无描边，颜色跟随卡片团队色（JS 注入） */
-        .detail-info {
-            position: absolute;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: none;
+        :root[data-theme="dark"] {
+            --bg-color: #121214;
+            --surface: #1f2023;
+            --surface-2: #242529;
+            --surface-3: #2c2d32;
+            --border-color: #2e3036;
+            --text-color: rgba(255, 255, 255, 0.9);
+            --text-secondary: rgba(255, 255, 255, 0.55);
+            --text-tertiary: rgba(255, 255, 255, 0.38);
+            --coui-primary: #63a0ff;
+            --coui-primary-14: rgba(99, 160, 255, 0.16);
+            --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.4);
+            --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.5);
+        }
+
+        * { box-sizing: border-box; }
+
+        html {
+            font-family: 'OPPO Sans', 'Segoe UI', 'Microsoft YaHei', 'Hiragino Sans', sans-serif;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+            display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
-            max-width: 90%;
-            text-align: center;
+            justify-content: center;
+            gap: 12px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* —— 顶部返回：白卡胶囊 —— */
+        .topbar {
+            position: fixed;
+            top: calc(14px + env(safe-area-inset-top, 0px));
+            left: 16px;
             z-index: 10;
         }
-        .detail-line1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
-        .detail-name { font-size: 0.95rem; }
-        .detail-type { font-size: 0.75rem; padding: 1px 8px; border-radius: 10px; }
-        .detail-attr { font-size: 0.75rem; padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; display: none; }
-        .detail-attr.show { display: inline-block; }
-        .detail-line2 { font-size: 0.85rem; }
-        .detail-char { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-        .detail-char:hover { filter: brightness(1.3); }
 
-        /* 图片容器 */
-        .img-container {
-            max-width: 90%;
-            max-height: 90%;
-            box-shadow: 0 0 30px rgba(0,0,0,0.5);
-            border-radius: 4px;
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 44px;
+            padding: 0 18px 0 14px;
+            border-radius: var(--r-pill);
+            background: var(--surface);
+            color: var(--text-color);
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-card);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1), background-color 0.16s ease;
+        }
+        .back-btn:hover { background: var(--surface-2); }
+        .back-btn:active { transform: scale(0.96); }
+        .back-btn svg {
+            width: 18px; height: 18px;
+            fill: none; stroke: currentColor;
+            stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+        }
+
+        /* —— 主卡片 —— */
+        .detail-card {
+            width: min(560px, 100%);
+            max-height: calc(100vh - 120px);
+            max-height: calc(100dvh - 120px);
+            display: flex;
+            flex-direction: column;
+            border-radius: var(--r-card);
+            background: var(--surface);
+            box-shadow: var(--shadow-float);
             overflow: hidden;
         }
-        
-        /* 全站背景图接入 */
-        body {
-            background-image: url('icon/bg.jpg');
-            background-size: cover;
-            background-position: center;
-        }
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            background: rgba(16, 16, 20, 0.78);
+
+        .img-container {
+            position: relative;
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* 卡面比例约 1.9 : 1，先占住位置，图片加载后按实际尺寸撑开 */
+            aspect-ratio: 16 / 9;
+            max-height: calc(100vh - 260px);
+            max-height: calc(100dvh - 260px);
+            background: var(--surface-3);
+            overflow: hidden;
         }
 
         .img-container img {
+            display: block;
             width: 100%;
             height: 100%;
-            object-fit: contain; 
-            display: block;
+            object-fit: contain;
+            /* 图片未加载完时不撑破 */
+            min-height: 0;
         }
 
-        /* PC 适配（≥1024px） */
+        /* 图片还没加载时的占位 */
+        .img-container.empty::after {
+            content: '图片加载失败';
+            color: var(--text-tertiary);
+            font-size: 0.85rem;
+        }
+
+        /* —— 信息区：贴身于图片下方 —— */
+        .detail-info {
+            flex: none;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            padding: 14px 16px 16px;
+            border-top: 1px solid var(--border-color);
+            background: var(--surface);
+        }
+        .detail-info.show { display: flex; }
+
+        .detail-line1 {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .detail-name {
+            font-size: 1rem;
+            font-weight: 650;
+            color: var(--text-color);
+            letter-spacing: 0.1px;
+        }
+
+        /* 标签统一 COUI Tag 外观：浅底胶囊 + 强调色文字 */
+        .detail-type,
+        .detail-attr {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: var(--r-pill);
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1.2;
+            background: var(--surface-3);
+            color: var(--text-secondary);
+        }
+
+        .detail-attr { display: none; }
+        .detail-attr.show { display: inline-flex; }
+
+        .detail-line2 {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .detail-label { color: var(--text-tertiary); }
+
+        .detail-char {
+            cursor: pointer;
+            color: var(--coui-primary);
+            font-weight: 600;
+            padding: 2px 8px;
+            margin-left: -2px;
+            border-radius: var(--r-pill);
+            background: var(--coui-primary-14);
+            transition: background-color 0.16s ease;
+        }
+        .detail-char:hover { background: var(--coui-primary); color: #fff; }
+
+        /* 顶部一条团队色细线，保留「这张卡属于哪个团」的提示 */
+        .detail-card::before {
+            content: '';
+            display: block;
+            height: 4px;
+            background: var(--card-tint);
+            opacity: 0.9;
+            flex: none;
+        }
+
+        /* —— PC —— */
         @media (min-width: 1024px) {
-            .img-container { max-width: 62%; max-height: 80vh; }
-            .back-btn { top: 28px; left: 28px; font-size: 1rem; padding: 12px 24px; }
-            .detail-info { bottom: 32px; }
+            body { padding: 24px; }
+            .detail-card { width: min(760px, 70vw); }
             .detail-name { font-size: 1.1rem; }
-            .detail-line2 { font-size: 0.95rem; }
+            .detail-line2 { font-size: 0.9rem; }
+            .topbar { top: 24px; left: 24px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- 修复：history.back() 在无浏览历史时（如新标签页直接打开）无效，增加回退跳转 -->
-    <div class="back-btn" onclick="goBack()">← 返回上一页</div>
-
-    <div class="img-container">
-        <img id="detailImage" src="" alt="卡片大图">
+    <div class="topbar">
+        <div class="back-btn" onclick="goBack()" role="button" tabindex="0">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            返回
+        </div>
     </div>
 
-    <!-- 第一排：卡名+种类 | 第二排：角色名字:角色名（点击跳「关于」页展开对应团队卡片） -->
-    <div class="detail-info" id="detailInfo">
-        <div class="detail-line1">
-            <span class="detail-name" id="detailName"></span>
-            <span class="detail-type" id="detailType"></span>
-            <span class="detail-attr" id="detailAttr"></span>
+    <div class="detail-card" id="detailCard">
+        <div class="img-container" id="imgContainer">
+            <img id="detailImage" src="" alt="卡片大图">
         </div>
-        <div class="detail-line2"><span id="detailLabel">角色名字：</span><span class="detail-char" id="detailChar"></span></div>
+
+        <!-- 第一排：卡名 + 类型 + 属性；第二排：角色名（点击跳「关于」页并展开对应团队） -->
+        <div class="detail-info" id="detailInfo">
+            <div class="detail-line1">
+                <span class="detail-name" id="detailName"></span>
+                <span class="detail-type" id="detailType"></span>
+                <span class="detail-attr" id="detailAttr"></span>
+            </div>
+            <div class="detail-line2">
+                <span class="detail-label" id="detailLabel">角色</span>
+                <span class="detail-char" id="detailChar"></span>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -144,54 +311,75 @@
             'cool': '#4A9BE8', 'cute': '#FF7BAC', 'happy': '#FFB92E',
             'mysterious': '#A56BE0', 'pure': '#37D68A',
         };
-
+        const ATTR_LABELS = {
+            'cool': 'Cool', 'cute': 'Cute', 'happy': 'Happy',
+            'mysterious': 'Mysterious', 'pure': 'Pure',
+        };
         const TEAM_COLORS = {
             'Leo/need': '#4455DD', 'MORE MORE JUMP!': '#88DD44', 'Vivid BAD SQUAD': '#EE1166',
             'Wonderlands×Showtime': '#FF9900', '25时，在Nightcord见': '#884499', 'Virtual Singers': '#33CCBB',
         };
 
-        window.onload = function() {
+        window.addEventListener('load', function () {
             const p = new URLSearchParams(window.location.search);
             const imgSrc = p.get('img');
             const imgElement = document.getElementById('detailImage');
+            const imgContainer = document.getElementById('imgContainer');
+
+            // 团队色：顶部细线与标签取同一个
+            const gIdx = parseInt(p.get('g'));
+            const color = (gIdx >= 0 && gIdx < GROUPS_ORDER.length) ? TEAM_COLORS[GROUPS_ORDER[gIdx]] : '#888888';
+            document.documentElement.style.setProperty('--card-tint', color);
 
             if (!imgSrc) {
-                imgElement.alt = "未找到图片信息";
-                document.querySelector('.img-container').style.background = "#333";
-                return;
+                imgContainer.classList.add('empty');
+                imgElement.style.display = 'none';
+            } else {
+                imgElement.src = imgSrc;
+                imgElement.addEventListener('error', function () {
+                    imgContainer.classList.add('empty');
+                    imgElement.style.display = 'none';
+                });
             }
-            imgElement.src = imgSrc;
+
             if (!p.get('name')) return; // 旧链接无文字参数时只显图
 
-            const gIdx = parseInt(p.get('g'));
-            const color = (gIdx >= 0 && gIdx < GROUPS_ORDER.length) ? TEAM_COLORS[GROUPS_ORDER[gIdx]] : '#888';
-
             const info = document.getElementById('detailInfo');
-            info.style.display = 'flex';
-            info.style.color = color;   // 两排文字统一团队色，与卡片描边一致
+            info.classList.add('show');
 
             document.getElementById('detailName').textContent = p.get('name');
+
+            // 类型标签：浅团队色底 + 团队色字
             const typeEl = document.getElementById('detailType');
-            typeEl.textContent = p.get('type');
+            typeEl.textContent = p.get('type') || '';
+            typeEl.style.background = hexToRgba(color, 0.14);
             typeEl.style.color = color;
-            typeEl.style.background = 'rgba(255,255,255,0.14)';
-            document.getElementById('detailLabel').style.color = color;
 
             // 属性标签：app.js 传来的 attr 为空（尚未填写）时保持隐藏
             const attr = p.get('attr');
             if (attr) {
                 const attrEl = document.getElementById('detailAttr');
-                attrEl.textContent = attr;
-                attrEl.style.color = ATTR_COLORS[attr] || color;
-                attrEl.style.background = 'rgba(255,255,255,0.14)';
+                const attrColor = ATTR_COLORS[attr] || color;
+                attrEl.textContent = ATTR_LABELS[attr] || attr;
+                attrEl.style.background = hexToRgba(attrColor, 0.16);
+                attrEl.style.color = attrColor;
                 attrEl.classList.add('show');
             }
 
             const charEl = document.getElementById('detailChar');
-            charEl.textContent = p.get('char');
+            charEl.textContent = p.get('char') || '';
             charEl.addEventListener('click', function () {
                 location.href = 'index.html#mine?open=' + gIdx;
             });
+        });
+
+        /** #RRGGBB -> rgba(r,g,b,a)，用于标签底色 */
+        function hexToRgba(hex, alpha) {
+            const h = String(hex).replace('#', '');
+            const full = h.length === 3 ? h.split('').map(function (c) { return c + c; }).join('') : h;
+            const n = parseInt(full, 16);
+            if (isNaN(n)) return 'rgba(136, 136, 136, ' + alpha + ')';
+            return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
         }
     </script>
 
