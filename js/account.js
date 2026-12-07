@@ -116,25 +116,70 @@
    * 优先直接 JSON.parse；否则用 new Function 在伪沙箱里求「最后一个数组表达式」。
    * 只在用户主动导入本地文件时触发，不加载远端脚本。
    */
-  function parseCardsSource(text) {
-    text = String(text || '').replace(/^\uFEFF/, '');
+  /** 去掉注释（字符串里的 // 与 /* 不受影响），避免注释里的示例代码被当成真数据 */
+  function stripComments(code) {
+    var out = '';
+    var i = 0;
+    var n = code.length;
+    var q = null;   // 当前字符串引号
+    while (i < n) {
+      var c = code[i];
+      var d = code[i + 1];
+      if (q) {
+        out += c;
+        if (c === '\\') { out += (d || ''); i += 2; continue; }
+        if (c === q) q = null;
+        i++;
+        continue;
+      }
+      if (c === '"' || c === "'" || c === '`') { q = c; out += c; i++; continue; }
+      if (c === '/' && d === '/') {           // 行注释
+        while (i < n && code[i] !== '\n') i++;
+        continue;
+      }
+      if (c === '/' && d === '*') {           // 块注释
+        i += 2;
+        while (i < n && !(code[i] === '*' && code[i + 1] === '/')) i++;
+        i += 2;
+        continue;
+      }
+      out += c;
+      i++;
+    }
+    return out;
+  }
+
+  function parseCardsSource(rawText) {
+    var text = String(rawText || '').replace(/^\uFEFF/, '');
+
+    // 1) 纯 JSON
     try {
       var j = JSON.parse(text);
       var cards = pickCardsFromObject(j);
       if (cards) return cards;
     } catch (e) { /* 不是纯 JSON，继续 */ }
 
-    // 提取 "const cardsData = [...]" / "let/var/window.cardsData = [...]" 到最后
-    var m = text.match(/(?:cardsData|cards)\s*=\s*/);
-    if (m) {
-      var expr = text.slice(m.index + m[0].length);
+    // 2) 去掉注释后再找赋值（关键：文件头注释里常写着 const cardsData = [...] 这类示例）
+    var code = stripComments(text);
+    var re = /(?:cardsData|cards)\s*=\s*/g;
+    var m;
+    while ((m = re.exec(code))) {
+      var expr = code.slice(m.index + m[0].length);
+      // 只取到最外层数组结束：截掉第一个 '];' 之后的内容无妨，求值失败会继续尝试下一处
       var parsed = evalArrayExpr(expr);
       var cards2 = normalizeData(parsed);
       if (cards2) return cards2;
     }
-    // 兜底：全文当成表达式求值，再递归找数组
-    var whole = evalArrayExpr(text);
-    return whole ? pickCardsFromObject(whole) : null;
+
+    // 3) 兜底：试着直接执行整段代码，再从句法树以外找数组
+    try {
+      var fn = new Function(String(text).replace(/\bconst\b|\blet\b|\bvar\b/g, 'var') +
+        '\n;return typeof cardsData !== "undefined" ? cardsData : null;');
+      var got = normalizeData(fn());
+      if (got) return got;
+    } catch (e2) { /* 忽略 */ }
+
+    return null;
   }
 
   function evalArrayExpr(expr) {
