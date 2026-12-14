@@ -4,10 +4,10 @@
 
 🌐 其他语言：[English](README_en.md)
 
-一个**纯静态、可离线运行**的《世界计划 多彩舞台！（プロジェクトセカイ / Project SEKAI: Colorful Stage!）》卡片收藏图鉴。
-无后端、无构建步骤，打开网页就能浏览自己的卡片收藏，按团队 / 角色 / 卡牌类型 / 属性筛选，并查看收集统计。
-
 🌐 在线预览：https://a39yile.github.io/PJSK_LH/
+
+一个**纯静态、可离线运行**的《世界计划 多彩舞台！（プロジェクトセカイ / Project SEKAI: Colorful Stage!）》卡片收藏图鉴。
+无后端、无构建步骤、无第三方依赖 —— 打开网页即可浏览自己的卡片收藏，按团队 / 角色 / 卡牌类型 / 属性筛选，并查看收集统计。
 
 ---
 
@@ -15,7 +15,7 @@
 
 ### 图鉴
 
-- 收录 **84 张**卡片，按六大团体分组
+- 卡片数量**不设上限**，随存档数据自由增长，按六大团体分组
   - Leo/need · MORE MORE JUMP! · Vivid BAD SQUAD · Wonderlands×Showtime · 25时，在Nightcord见 · Virtual Singers
 - 点击团体图标展开 / 收起该团队的卡片
 - 点击卡片进入详情页看大图，底部两排信息（卡名 / 类型 / 角色），点角色名跳到对应团队页
@@ -39,9 +39,11 @@
 
 ### 账号存档
 
-- 每个账号一个 **`.tyu` 文件**，放在 `data/tyu/` 目录
-  - 内容是 JS（`const cardsData = [...]`），用 `<script>` 加载，读取方式和 `.js` 完全一样
-  - 页面启动按 **1.tyu → 2.tyu → 3.tyu …** 数字从小到大加载，第一份成功的作为默认账号
+- 每个账号一个 **`.tyu` 文件**，放在 `data/tyu/` 目录，当前仓库自带两份：
+  - `1.tyu` —— 默认账号（启动时最先加载，作为初始账号）
+  - `2.tyu` —— 第二账号
+- 文件内容就是 JS（`const cardsData = [...]`），用 `<script>` 加载，读取方式和 `.js` 完全一样
+- 页面启动按 **1.tyu → 2.tyu → 3.tyu …** 数字从小到大加载，第一份成功的作为默认账号
 - **账号名写在文件里**：文件头部 `/* PJSK_LH_ACCOUNT { "name": "..." } */`，改名以文件为准
 - 新建账号从 **0 张卡片**开始；也可导入 `.tyu` / `.js` / `.json`
 - 支持重命名、导出（保存为 `.tyu`）、删除；下次打开自动回到上次的账号
@@ -50,7 +52,7 @@
 ### 其他
 
 - **远程图片表**：`data/img_links.txt` 一行 `种类:键 = 图片地址`，即可把筛选器图标换成图床 / CDN 上的图片；不填或加载失败自动回退本地图
-- **可调高度 README 阅读框**：「其他」页可调高度、框内独立滚动、记住高度
+- **可调高度 README 阅读框**：「其他」页可调高度、框内独立滚动、记住高度；优先读仓库 `main` 分支的最新 README，离线时回退本地副本
 - **外链安全中转**：所有外部链接经 `external.html` 二次确认，仅放行 `http/https`
 - **一键刷新数据**：给地址追加时间戳，绕过浏览器与 CDN 缓存
 - **明暗主题**：记忆偏好，适配系统偏好与 APP 内 WebView
@@ -77,19 +79,25 @@
 
 ## 📊 收录概况
 
-| 团体 | 卡片数 |
-|---|---|
-| MORE MORE JUMP! | 24 |
-| Virtual Singers | 15 |
-| Leo/need | 14 |
-| Wonderlands×Showtime | 13 |
-| Vivid BAD SQUAD | 9 |
-| 25时，在Nightcord见 | 9 |
-| **合计** | **84** |
+卡片数量不写死 —— 统计、计数、筛选选项全部由存档数据实时算出，详见页面「统计」页。当前数据的分类结构：
+
+**六大团体**
+
+Leo/need · MORE MORE JUMP! · Vivid BAD SQUAD · Wonderlands×Showtime · 25时，在Nightcord见 · Virtual Singers
+
+**卡牌类型**
+
+常驻 · 期间限定 · 生日 · 联动限定 · WL限定 · BFES · CFES
+
+**属性**
+
+cool · cute · happy · mysterious · pure
 
 ---
 
 ## 🗂 目录结构
+
+开头的根目录入口文件保持平铺，其余每一条都可点击折叠 / 展开：
 
 ```
 PJSK_LH/
@@ -97,33 +105,61 @@ PJSK_LH/
 ├── detail.html                 # 卡片详情大图页
 ├── external.html               # 外链确认中转页
 ├── mine.html                   # 旧入口，跳转到 index.html#mine
-├── qita.html                   # 「其他」独立页
-├── css/
-│   ├── style.css               # 基础样式
-│   └── coui.css                # COUI 皮肤 + 设计令牌（加载在 style.css 之后）
-├── js/
-│   ├── app.js                  # 图鉴核心：渲染 / 筛选逻辑 / URL 同步 / 路由
-│   ├── filters.js              # 筛选控件（圆形按钮 + 半透明面板 + 自绘选项）
-│   ├── stats.js                # 统计页（四组占比条，实时计算）
-│   ├── account.js              # 账号切换 / 导入导出 / 改名删除
-│   ├── account-boot.js         # 启动时按序号加载 data/tyu/*.tyu
-│   ├── account-list.js         # 额外账号存档清单（可选）
-│   ├── readme.js               # README 渲染器（自带轻量 Markdown）
-│   ├── readme-size.js          # README 阅读框（调高度 + 框内滚动）
-│   └── script.js               # 主题切换 / 刷新按钮 / 外链拦截
-├── data/
-│   ├── tyu/
-│   │   └── 1.tyu               # 默认账号存档（84 张卡片）
-│   ├── img_map.js              # 图标映射（团队徽标 / 角色头像 / 属性图案）
-│   ├── img_links.txt           # 远程图片链接表（可覆盖上面的本地图标）
-│   └── gy_data.js              # 「关于」页链接数据
-├── font/
-│   └── OPPO_font.ttf           # OPPO Sans 字体
-├── icon/                       # 卡片图、团体图标、角色头像、底栏图标
-├── CHANGELOG.md                # 版本更新日志
-├── README.md                   # 中文说明（本文件）
-└── README_en.md                # 英文说明
+└── qita.html                   # 「其他」独立页
 ```
+
+<details>
+<summary><b>css/</b> — 样式</summary>
+
+- `style.css` — 基础样式
+- `coui.css` — COUI 皮肤 + 设计令牌（加载在 style.css 之后）
+</details>
+
+<details>
+<summary><b>js/</b> — 脚本</summary>
+
+- `app.js` — 图鉴核心：渲染 / 筛选逻辑 / URL 同步 / 路由
+- `filters.js` — 筛选控件（圆形按钮 + 半透明面板 + 自绘选项）
+- `stats.js` — 统计页（四组占比条，实时计算）
+- `account.js` — 账号切换 / 导入导出 / 改名删除
+- `account-boot.js` — 启动时按序号加载 data/tyu/*.tyu
+- `account-list.js` — 额外账号存档清单（可选）
+- `readme.js` — README 渲染器（自带轻量 Markdown）
+- `readme-size.js` — README 阅读框（调高度 + 框内滚动）
+- `script.js` — 主题切换 / 刷新按钮 / 外链拦截
+</details>
+
+<details>
+<summary><b>data/</b> — 数据</summary>
+
+- `tyu/1.tyu` — 默认账号存档
+- `tyu/2.tyu` — 第二账号存档
+- `img_map.js` — 图标映射（团队徽标 / 角色头像 / 属性图案）
+- `img_links.txt` — 远程图片链接表（可覆盖上面的本地图标）
+- `gy_data.js` — 「关于」页链接数据
+</details>
+
+<details>
+<summary><b>font/</b> — 字体</summary>
+
+- `OPPO_font.ttf` — OPPO Sans 字体
+</details>
+
+<details>
+<summary><b>icon/</b> — 图片素材（卡片图、团体图标、角色头像、底栏图标）</summary>
+
+- `25H/` `Leoneed/` `MMJ/` `VBS/` `VOCALOID/` `WS/` — 按团体分组的卡片图
+- `Tuant/` — 团体徽标、角色头像与信息图（含 `Attributes/` 属性图案、`Information/` 角色信息图）
+- `mine/` — 底栏图标
+- `icon.png` — 站点图标
+</details>
+
+<details>
+<summary><b>README.md / README_en.md</b> — 文档</summary>
+
+- `README.md` — 中文说明（本文件）
+- `README_en.md` — 英文说明
+</details>
 
 ---
 
@@ -170,7 +206,7 @@ README 阅读器和远程图片表都依赖 `fetch`，用这种方式打开才�
 
 ### 增加一个账号
 
-1. 复制 `data/tyu/1.tyu` 为 `data/tyu/2.tyu`
+1. 复制 `data/tyu/1.tyu` 为 `data/tyu/3.tyu`（文件名接着现有序号往下排）
 2. 改里面的 `cardsData`，并把头部 `"name"` 改成想要的账号名
 3. 刷新页面，页面会按 1 → 2 → 3 的顺序加载，账号面板里就能看到了
 
@@ -218,9 +254,7 @@ attr:cool = https://your-cdn.example.com/cool.png
 
 ---
 
-## 📝 更新日志
-
-完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+## 📝 版本历史
 
 **1.1（最新）**
 
