@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="icon/icon.png" type="image/png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>其他 - Project SEKAI</title>
+    <link rel="preload" href="font/OPPO_font.ttf?v=1" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/coui.css">
+
+    <script>
+    /* 主题预设：首帧绘制前同步执行，避免暗色模式闪白 */
+    (function () {
+      try {
+        var keys = ['theme', 'data-theme', 'pjsk-theme', 'pjsk_theme', 'color-theme', 'colorScheme'];
+        for (var i = 0; i < keys.length; i++) {
+          var v = localStorage.getItem(keys[i]);
+          if (!v) continue;
+          v = String(v).toLowerCase();
+          if (v.indexOf('dark') !== -1) { document.documentElement.setAttribute('data-theme', 'dark'); break; }
+          if (v.indexOf('light') !== -1 || v.indexOf('white') !== -1) { document.documentElement.setAttribute('data-theme', 'light'); break; }
+        }
+      } catch (e) {}
+    })();
+    </script>
+
+    <style>
+        /* 独立页：内容底部留白，避免贴边 */
+        .container { padding-bottom: 40px; }
+
+        .back-home {
+            max-width: 920px;
+            margin: 18px auto 0;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .back-home a {
+            display: inline-block;
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            color: var(--text-color);
+            background: var(--card-bg);
+            transition: opacity 0.2s ease;
+        }
+
+        .back-home a:hover { opacity: 0.7; }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- 「其他」页：直接打开 qita.html 也能阅读 README -->
+        <main class="page-view active">
+            <header>
+                <h1>其他</h1>
+                <p class="subtitle">项目说明 · README</p>
+            </header>
+
+            <section class="readme-panel">
+                <div class="readme-toolbar">
+                    <span class="readme-label">语言 / Language</span>
+                    <div class="lang-switch" id="langSwitch" role="group" aria-label="语言切换">
+                        <button type="button" class="lang-btn" data-lang="zh">zh</button>
+                        <button type="button" class="lang-btn" data-lang="en">en</button>
+                    </div>
+                </div>
+                <article id="readmeContent" class="readme-content">
+                    <p class="md-tip">正在准备内容…</p>
+                </article>
+            </section>
+
+            <p class="back-home"><a href="index.html">← 返回图鉴</a></p>
+        </main>
+
+    </div>
+
+    <!-- 主题切换按钮（script.js 依赖该元素） -->
+    <button id="theme-toggle">切换主题</button>
+
+    <script src="js/readme.js"></script>
+    <script src="js/readme-size.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>

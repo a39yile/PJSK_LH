@@ -1,0 +1,36 @@
+# ============================================================
+# 远程图片链接表  data/img_links.txt
+# ------------------------------------------------------------
+# 作用：把筛选器里的团队 / 角色 / 属性图标换成本地文件以外的网络图片。
+# 填了就用这里写的地址，没填（或地址加载失败）自动回退到本地内置图。
+#
+# 写法：每行一条  种类:键 = 图片地址
+#   group:Leo/need                 = https://...
+#   char:星乃一歌                   = https://...
+#   attr:cool                      = https://...
+#
+# · 以 # 开头的是注释；空行忽略
+# · 地址前面不加前缀时按「相对本页」解析
+# · 支持 http(s):// 网络地址、相对路径、data: 内联图
+# · 想临时关掉全部远程图：把右下角 remote 那一行改成空即可（见 data/img_map.js）
+#
+# 可用的键（团队）
+#   group:Leo/need         group:MORE MORE JUMP!    group:Vivid BAD SQUAD
+#   group:Wonderlands×Showtime   group:25时，在Nightcord见   group:Virtual Singers
+#
+# 可用的键（属性）
+#   attr:cool   attr:cute   attr:happy   attr:mysterious   attr:pure
+#
+# 可用的键（角色，26 个）
+#   星乃一歌 天马咲希 望月穗波 日野森志步
+#   花里实乃理 桐谷遥 桃井爱莉 日野森雫
+#   小豆泽心羽 白石杏 东云彰人 青柳冬弥
+#   天马司 凤笑梦 草薙宁宁 神代类
+#   宵崎奏 朝比奈真冬 东云绘名 晓山瑞希
+#   初音未来 镜音铃 镜音连 巡音流歌 MEIKO KAITO
+# ============================================================
+
+# 示例（取消注释即可生效）：
+# char:星乃一歌 = https://example.com/ichika.png
+# group:Leo/need = https://example.com/ln.png
+# attr:cool = https://example.com/cool.png

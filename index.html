@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="icon/icon.png" type="image/png">
+<script>
+!(function(j,a,g)
+    {j.__itrace_conf = {bid: 'f43basl8-6nqu7l3w',rel: '0.0.1', spa: true, uid: '', plugins:['jserror','interface','perf','resource','flow','blank']};var b = a.createElement("script");var d = a.getElementsByTagName("script")[0];b.type = "text/javascript";b.crossorigin = true;b.async = true;b.onload = function(){j.__itrace && j.__itrace.setReady()};d.parentNode.insertBefore(b,d);b.src = g})(window, document, "https://g.alicdn.com/woodpeckerx/itrace-next/itrace.iife.js")
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界计划卡片个人收集图鉴 | Project SEKAI Cards</title>
+    <link rel="preload" href="font/OPPO_font.ttf?v=1" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="css/style.css" id="main-style">
+    <link rel="stylesheet" href="css/coui.css" id="coui-skin">
+    <script>
+    /* 强制刷新：地址带 ?t= 时间戳时，样式表也追加同一时间戳，绕过缓存 */
+    (function () {
+      var t = new URLSearchParams(location.search).get('t');
+      if (t) document.getElementById('main-style').href = 'css/style.css?t=' + encodeURIComponent(t);
+      var sk = document.getElementById('coui-skin');
+      if (t && sk) sk.href = 'css/coui.css?t=' + encodeURIComponent(t);
+    })();
+    </script>
+
+    <script>
+    /* 主题预设：必须在首帧绘制「之前」同步执行。
+       原来主题是靠 body 底部的 script.js 才写到 <html data-theme> 上的，
+       在它执行前浏览器已经用白底画过一帧 —— 暗色模式下这就是一次明显的闪白，
+       刷新页面、从别的页面跳回来时都会出现。
+       这里提前读一次本地存储；后面 script.js 再执行一遍结果一致，无副作用。 */
+    (function () {
+      try {
+        var keys = ['theme', 'data-theme', 'pjsk-theme', 'pjsk_theme', 'color-theme', 'colorScheme'];
+        for (var i = 0; i < keys.length; i++) {
+          var v = localStorage.getItem(keys[i]);
+          if (!v) continue;
+          v = String(v).toLowerCase();
+          if (v.indexOf('dark') !== -1) { document.documentElement.setAttribute('data-theme', 'dark'); break; }
+          if (v.indexOf('light') !== -1 || v.indexOf('white') !== -1) { document.documentElement.setAttribute('data-theme', 'light'); break; }
+        }
+      } catch (e) {}
+    })();
+    </script>
+</head>
+<body>
+    <div class="container">
+
+        <!-- ==================== 视图：主页 ==================== -->
+        <div id="view-home" class="page-view active">
+            <header>
+                <h1>世界计划 彩色舞台<br>feat. 初音未来<br>个人收集图鉴</h1>
+                <p class="subtitle">Project SEKAI Card Collection</p>
+                <p class="stats" id="stats">正在读取数据…</p>
+            </header>
+
+            <!-- 搜索 + 筛选入口（筛选器本体在底部弹层里，见下方 #filterSheet） -->
+            <div class="search-bar">
+                <div class="search-field">
+                    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="搜索角色名或卡名" autocomplete="off" spellcheck="false">
+                </div>
+            </div>
+
+            <div id="iconBar" class="icon-bar"></div>
+            <div id="cardContainer"></div>
+
+            <footer>
+                <p>数据来源：Project SEKAI 官方游戏 | 共 <span id="totalCount">加载失败</span> 张卡片</p>
+                <p>本页面为粉丝制作的非官方图鉴，不隶属于 SEGA 或 Colorful Palette。<br>by:a39yile<br>
+                <!-- 底部项目链接 -->
+        <div class="footer-link">
+        <a href="https://github.com/a39yile/PJSK_LH" target="_blank">前往项目</a>
+        </div>
+    </p>
+            </footer>
+        </div>
+
+        <!-- ==================== 视图：统计 ==================== -->
+        <div id="view-stats" class="page-view">
+            <header>
+                <h1>统计</h1>
+                <p class="subtitle">Collection Statistics</p>
+                <!-- 卡片总数：Cytus 式大数字卡片 -->
+                <section class="stats-hero-card">
+                    <div class="stats-hero-head">
+                        <span class="stats-hero-label">共有卡片</span>
+                        <span class="stats-hero-tag" id="statsScopeTag">全部</span>
+                    </div>
+                    <div class="stats-hero-num">
+                        <b id="statsTotal">—</b>
+                        <span class="stats-hero-unit">张</span>
+                    </div>
+                    <p class="stats-hero-sub" id="statsSummary">正在读取数据…</p>
+                </section>
+                <p class="stats-scope-hint" id="statsScopeHint"></p>
+                <div class="stats-scope" id="statsScope" role="group" aria-label="统计范围">
+                    <button type="button" class="stats-scope-btn active" data-scope="all">全部</button>
+                    <button type="button" class="stats-scope-btn" data-scope="filtered">当前筛选</button>
+                </div>
+            </header>
+
+            <!-- 以下数字全部由 js/stats.js 从当前数据实时统计 -->
+            <section class="stats-card">
+                <h2 class="stats-card-title">团队分布</h2>
+                <div class="stats-bars" id="statsGroups"></div>
+            </section>
+
+            <section class="stats-card">
+                <h2 class="stats-card-title">卡牌类型</h2>
+                <div class="stats-bars" id="statsTypes"></div>
+            </section>
+
+            <section class="stats-card">
+                <h2 class="stats-card-title">属性</h2>
+                <div class="stats-bars" id="statsAttrs"></div>
+            </section>
+
+            <section class="stats-card">
+                <h2 class="stats-card-title">角色</h2>
+                <div class="stats-bars" id="statsChars"></div>
+            </section>
+        </div>
+
+        <!-- ==================== 视图：关于 ==================== -->
+        <div id="view-mine" class="page-view">
+            <header>
+                <h1>关于</h1>
+                <p class="subtitle">Personal Page</p>
+            </header>
+
+            <!-- 链接内容全部在 data/gy_data.js 中维护（文字/图片/网址），本文件无需改动 -->
+            <section class="link-section">
+                <h2 class="section-title">常用链接</h2>
+                <div class="link-list" id="linkList"><!-- 由 data/gy_data.js 渲染 --></div>
+
+                <!-- 来源说明：点击 MoeSekai 跳转 https://pjsk.moe/zh-cn/ -->
+                <p class="link-credit">这些链接来自于<a class="credit-link" href="https://pjsk.moe/zh-cn/" target="_blank" rel="noopener">MoeSekai</a>。</p>
+            </section>
+        </div>
+
+        <!-- ==================== 视图：其他（原 qita.html，已并入单页，切换不再整页跳转） ==================== -->
+        <div id="view-qita" class="page-view">
+            <header>
+                <h1>其他</h1>
+                <p class="subtitle">项目说明 · README</p>
+            </header>
+
+            <section class="readme-panel">
+                <div class="readme-toolbar">
+                    <span class="readme-label">语言 / Language</span>
+                    <div class="lang-switch" id="langSwitch" role="group" aria-label="语言切换">
+                        <button type="button" class="lang-btn" data-lang="zh">zh</button>
+                        <button type="button" class="lang-btn" data-lang="en">en</button>
+                    </div>
+                </div>
+                <article id="readmeContent" class="readme-content">
+                    <p class="md-tip">正在准备内容…</p>
+                </article>
+            </section>
+        </div>
+
+    </div>
+
+    <!-- 筛选弹层（底部抽屉）：控件由 filters.js + app.js 动态生成 -->
+    <section class="filter-sheet" id="filterSheet" role="dialog" aria-label="筛选" hidden>
+        <header class="sheet-head">
+            <h2>筛选</h2>
+            <button type="button" class="sheet-close" id="filterClose" aria-label="关闭">×</button>
+        </header>
+        <div class="sheet-body" id="filterMount"></div>
+        <footer class="sheet-actions">
+            <button type="button" class="sheet-reset" id="resetFilter">重置</button>
+            <button type="button" class="sheet-apply" id="filterApply">完成</button>
+        </footer>
+    </section>
+
+<!-- 右下角圆形筛选入口 -->
+<button id="filterToggle" type="button" class="filter-fab" aria-haspopup="dialog" aria-label="筛选">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M7 12h10M10 18h4"/>
+    </svg>
+    <span class="filter-badge" id="filterBadge" hidden>0</span>
+</button>
+
+<!-- 主题切换按钮 -->
+<button id="theme-toggle">切换主题</button>
+<!-- 强制刷新按钮：绕过浏览器 / CDN 缓存，拉取最新数据 -->
+<button id="refresh-data" type="button">刷新数据</button>
+
+<!-- 数据文件（主页 zy_data / 关于 gy_data）与应用逻辑 -->
+<script>
+/* 加载数据与脚本：若地址带 ?t= 时间戳（点「刷新数据」产生），
+   给每个本地文件追加同一时间戳，强制拿到服务器最新版本；
+   正常访问不带 t，URL 不变，缓存照常生效。 */
+(function () {
+    var t = new URLSearchParams(location.search).get('t');
+    var q = t ? '?t=' + encodeURIComponent(t) : '';
+    /* 默认账号：按数字从小到大加载 data/ 里的 .tyu 存档（1.tyu 起），
+       由 js/account-boot.js 负责，第一个成功的作为默认账号 */
+    /* 1.tyu 是纯 JS，直接同步引入，保证 app.js 执行前 cardsData 就绪 */
+    document.write('<script src="data/tyu/1.tyu' + q + '"><\/script>');
+    document.write('<script src="js/account-boot.js' + q + '"><\/script>');
+    document.write('<script src="data/img_map.js' + q + '"><\/script>');
+    document.write('<script src="js/account-list.js' + q + '"><\/script>');
+    document.write('<script src="data/gy_data.js' + q + '"><\/script>');
+    /* 账号切换的数据源挂到 window 上，必须早于 app.js 执行 */
+    document.write('<script>if (!(window.__pjskLiveData && window.__pjskLiveData.length) && typeof cardsData !== "undefined") window.__pjskLiveData = cardsData;<\/script>');
+    document.write('<script src="js/app.js' + q + '"><\/script>');
+    document.write('<script src="js/account.js' + q + '"><\/script>');
+    document.write('<script src="js/readme.js' + q + '"><\/script>');
+    document.write('<script src="js/filters.js' + q + '"><\/script>');
+    document.write('<script src="js/stats.js' + q + '"><\/script>');
+    document.write('<script src="js/readme-size.js' + q + '"><\/script>');
+    document.write('<script src="js/script.js' + q + '"><\/script>');
+})();
+</script>
+
+<!-- 底部透明导航栏（SPA 视图切换，无刷新） -->
+<nav class="bottom-nav">
+    <a href="#home" class="nav-item active" data-view="home">
+        <img src="icon/mine/zy.png" alt="主页" class="nav-icon-img">
+        <span class="nav-text">主页</span>
+    </a>
+    <a href="#mine" class="nav-item" data-view="mine">
+        <img src="icon/mine/wo.png" alt="关于" class="nav-icon-img">
+        <span class="nav-text">关于</span>
+    </a>
+    <a href="#stats" class="nav-item" data-view="stats">
+        <img src="icon/mine/tongji.png" alt="统计" class="nav-icon-img">
+        <span class="nav-text">统计</span>
+    </a>
+    <a href="#qita" class="nav-item" data-view="qita">
+        <img src="icon/mine/NoHave.png" alt="其他" class="nav-icon-img">
+        <span class="nav-text">其他</span>
+    </a>
+</nav>
+</body>
+</html>
