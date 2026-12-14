@@ -4,10 +4,10 @@
 
 🌐 Other languages: [中文](README.md)
 
-A **pure-static, fully offline** card collection gallery for *プロジェクトセカイ カラフルステージ！ feat. 初音ミク / Project SEKAI: Colorful Stage!*.
-No backend, no build step — open the page and browse your collection, filter by unit / character / card type / attribute, and see your collection stats.
-
 🌐 Live demo: https://a39yile.github.io/PJSK_LH/
+
+A **pure-static, fully offline** card collection gallery for *プロジェクトセカイ カラフルステージ！ feat. 初音ミク / Project SEKAI: Colorful Stage!*.
+No backend, no build step, no third-party dependencies — open the page and browse your collection, filter by unit / character / card type / attribute, and see your collection stats.
 
 ---
 
@@ -15,7 +15,7 @@ No backend, no build step — open the page and browse your collection, filter b
 
 ### Gallery
 
-- **84 cards** organized into the six main units
+- No upper limit on card count — it grows with your archive data, organized into the six main units
   - Leo/need · MORE MORE JUMP! · Vivid BAD SQUAD · Wonderlands×Showtime · 25时，在Nightcord见 (25-ji, Nightcord de.) · Virtual Singers
 - Tap a unit icon to expand / collapse its cards
 - Tap a card for the full image; the info bar shows card name / type / character, and tapping the character jumps to that unit
@@ -39,9 +39,11 @@ No backend, no build step — open the page and browse your collection, filter b
 
 ### Account archives
 
-- One **`.tyu` file per account**, kept in `data/tyu/`
-  - The content is plain JS (`const cardsData = [...]`) loaded with a `<script>` tag — reading works exactly like a `.js` file
-  - At startup the page tries **1.tyu → 2.tyu → 3.tyu …** in numeric order; the first one that loads becomes the default account
+- One **`.tyu` file per account**, kept in `data/tyu/` — the repo ships two:
+  - `1.tyu` — the default account (loaded first at startup)
+  - `2.tyu` — a second account
+- The content is plain JS (`const cardsData = [...]`) loaded with a `<script>` tag — reading works exactly like a `.js` file
+- At startup the page tries **1.tyu → 2.tyu → 3.tyu …** in numeric order; the first one that loads becomes the default account
 - **The account name lives inside the file**: a `/* PJSK_LH_ACCOUNT { "name": "..." } */` block at the top — renaming means editing the file
 - A new account starts at **0 cards**; you can also import `.tyu` / `.js` / `.json`
 - Rename, export (save as `.tyu`), delete; the last used account is restored on the next visit
@@ -50,7 +52,7 @@ No backend, no build step — open the page and browse your collection, filter b
 ### Extras
 
 - **Remote icon table**: one line in `data/img_links.txt` (`kind:key = image URL`) swaps any filter icon for an image on your own host or CDN; missing or broken images fall back to the bundled ones
-- **Resizable README box**: the "Other" view scrolls internally and remembers its height
+- **Resizable README box**: the "Other" view scrolls internally and remembers its height; it reads the latest README from the repo's `main` branch first and falls back to the local copy offline
 - **Safe external links**: everything outbound goes through `external.html`, only `http/https` allowed
 - **One-tap data refresh**: appends a timestamp so the page and local scripts bypass browser and CDN caches
 - **Light / dark theme**: remembers your choice, follows system preference and in-app WebViews
@@ -77,19 +79,25 @@ The whole UI follows the **COUI (ColorOS 17)** design language. The skin lives i
 
 ## 📊 Collection overview
 
-| Unit | Cards |
-|---|---|
-| MORE MORE JUMP! | 24 |
-| Virtual Singers | 15 |
-| Leo/need | 14 |
-| Wonderlands×Showtime | 13 |
-| Vivid BAD SQUAD | 9 |
-| 25时，在Nightcord见 | 9 |
-| **Total** | **84** |
+Counts are never hardcoded — totals, stats and filter options are all derived from the archive data at runtime (see the in-page "统计" view). The current data is organized as:
+
+**Six units**
+
+Leo/need · MORE MORE JUMP! · Vivid BAD SQUAD · Wonderlands×Showtime · 25时，在Nightcord见 (25-ji, Nightcord de.) · Virtual Singers
+
+**Card types**
+
+常驻 · 期间限定 · 生日 · 联动限定 · WL限定 · BFES · CFES
+
+**Attributes**
+
+cool · cute · happy · mysterious · pure
 
 ---
 
 ## 🗂 Directory structure
+
+The root entry files at the top stay flat; every entry below can be folded / expanded:
 
 ```
 PJSK_LH/
@@ -97,33 +105,61 @@ PJSK_LH/
 ├── detail.html                 # Card detail view
 ├── external.html               # Outbound link confirmation page
 ├── mine.html                   # Legacy entry, redirects to index.html#mine
-├── qita.html                   # Standalone "Other" page
-├── css/
-│   ├── style.css               # Base styles
-│   └── coui.css                # COUI skin + design tokens (loads after style.css)
-├── js/
-│   ├── app.js                  # Core: render / filter logic / URL sync / routing
-│   ├── filters.js              # Filter UI (round button + translucent panel + custom listbox)
-│   ├── stats.js                # Stats page (four ratio-bar groups, computed live)
-│   ├── account.js              # Account switch / import / export / rename / delete
-│   ├── account-boot.js         # Loads data/tyu/*.tyu in numeric order at startup
-│   ├── account-list.js         # Extra account archive manifest (optional)
-│   ├── readme.js               # README renderer (built-in lightweight Markdown)
-│   ├── readme-size.js          # Resizable README box
-│   └── script.js               # Theme toggle / refresh button / external-link guard
-├── data/
-│   ├── tyu/
-│   │   └── 1.tyu               # Default account archive (84 cards)
-│   ├── img_map.js              # Icon map (unit logos / character portraits / attribute symbols)
-│   ├── img_links.txt           # Remote image table (overrides the local icons)
-│   └── gy_data.js              # "About" page link data
-├── font/
-│   └── OPPO_font.ttf           # OPPO Sans webfont
-├── icon/                       # Card art, unit icons, character portraits, nav icons
-├── CHANGELOG.md                # Version history
-├── README.md                   # Chinese documentation
-└── README_en.md                # English documentation (this file)
+└── qita.html                   # Standalone "Other" page
 ```
+
+<details>
+<summary><b>css/</b> — styles</summary>
+
+- `style.css` — base styles
+- `coui.css` — COUI skin + design tokens (loads after style.css)
+</details>
+
+<details>
+<summary><b>js/</b> — scripts</summary>
+
+- `app.js` — core: render / filter logic / URL sync / routing
+- `filters.js` — filter UI (round button + translucent panel + custom listbox)
+- `stats.js` — stats page (four ratio-bar groups, computed live)
+- `account.js` — account switch / import / export / rename / delete
+- `account-boot.js` — loads data/tyu/*.tyu in numeric order at startup
+- `account-list.js` — extra account archive manifest (optional)
+- `readme.js` — README renderer (built-in lightweight Markdown)
+- `readme-size.js` — resizable README box
+- `script.js` — theme toggle / refresh button / external-link guard
+</details>
+
+<details>
+<summary><b>data/</b> — data</summary>
+
+- `tyu/1.tyu` — default account archive
+- `tyu/2.tyu` — second account archive
+- `img_map.js` — icon map (unit logos / character portraits / attribute symbols)
+- `img_links.txt` — remote image table (overrides the local icons)
+- `gy_data.js` — "About" page link data
+</details>
+
+<details>
+<summary><b>font/</b> — fonts</summary>
+
+- `OPPO_font.ttf` — OPPO Sans webfont
+</details>
+
+<details>
+<summary><b>icon/</b> — images (card art, unit icons, character portraits, nav icons)</summary>
+
+- `25H/` `Leoneed/` `MMJ/` `VBS/` `VOCALOID/` `WS/` — card art grouped by unit
+- `Tuant/` — unit logos, character portraits and info sheets (with `Attributes/` symbols and `Information/` portraits)
+- `mine/` — bottom navigation icons
+- `icon.png` — site icon
+</details>
+
+<details>
+<summary><b>README.md / README_en.md</b> — documentation</summary>
+
+- `README.md` — Chinese documentation
+- `README_en.md` — English documentation (this file)
+</details>
 
 ---
 
@@ -170,7 +206,7 @@ Counts, stats and filter options are all derived from the data — no constants 
 
 ### Add an account
 
-1. Copy `data/tyu/1.tyu` to `data/tyu/2.tyu`
+1. Copy `data/tyu/1.tyu` to `data/tyu/3.tyu` (keep numbering after the existing files)
 2. Edit its `cardsData`, and change `"name"` in the header block to the account name you want
 3. Refresh — archives load 1 → 2 → 3, and the new account shows up in the account panel
 
@@ -218,9 +254,7 @@ Remove the `<link rel="stylesheet" href="css/coui.css">` line from `index.html` 
 
 ---
 
-## 📝 Changelog
-
-Full history: [CHANGELOG.md](CHANGELOG.md).
+## 📝 Version history
 
 **1.1 (latest)**
 
