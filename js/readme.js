@@ -247,6 +247,31 @@
                 continue;
             }
 
+            // 折叠块 <details>…</details>：summary 保留内联 HTML，正文递归渲染
+            if (/^\s*<details[\s>]/i.test(line)) {
+                var dBuf = [];
+                var dDepth = 0;
+                while (i < lines.length) {
+                    var dl = lines[i];
+                    dBuf.push(dl);
+                    if (/^\s*<details[\s>]/i.test(dl)) dDepth++;
+                    i++;
+                    if (/^\s*<\/details>/i.test(dl)) {
+                        dDepth--;
+                        if (dDepth === 0) break;
+                    }
+                }
+                var dBlock = dBuf.join('\n');
+                var dSum = /<summary>([\s\S]*?)<\/summary>/i.exec(dBlock);
+                var dRest = dBlock
+                    .replace(/^\s*<details[^>]*>/i, '')
+                    .replace(/<summary>[\s\S]*?<\/summary>/i, '')
+                    .replace(/<\/details>\s*$/i, '');
+                out.push('<details>' + (dSum ? '<summary>' + dSum[1].trim() + '</summary>' : '') +
+                    renderMarkdown(dRest) + '</details>');
+                continue;
+            }
+
             // 段落
             var para = [];
             while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i])) {
